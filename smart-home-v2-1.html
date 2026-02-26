@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NEXUS Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #09090f;
+  --card: #111118;
+  --card2: #16161f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f2f8;
+  --sub: #6b7385;
+  --sub2: #9098ae;
+
+  /* Brand colors */
+  --google: #1db97d;
+  --google-dim: rgba(29,185,125,0.12);
+  --google-glow: rgba(29,185,125,0.25);
+  --alexa: #1ca8e0;
+  --alexa-dim: rgba(28,168,224,0.12);
+  --alexa-glow: rgba(28,168,224,0.25);
+  --both: #7c5ef0;
+  --both-dim: rgba(124,94,240,0.12);
+
+  /* Active brand (changes dynamically) */
+  --brand: var(--google);
+  --brand-dim: var(--google-dim);
+  --brand-glow: var(--google-glow);
+
+  --warm: #f07840;
+  --yellow: #e8c840;
+  --red: #e84040;
+  --r: 16px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ─────────────────────────────────── */
+.topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 10px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(9,9,15,0.9);
+  backdrop-filter: blur(20px);
+  z-index: 100;
+  padding-top: max(14px, env(safe-area-inset-top, 14px));
+}
+
+.brand-switcher {
+  display: flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 100px;
+  border: none;
+  background: none;
+  color: var(--sub);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  white-space: nowrap;
+}
+.brand-btn .bicon { font-size: 16px; }
+
+.brand-btn.active-google { background: var(--google-dim); color: var(--google); box-shadow: 0 0 0 1px var(--google); }
+.brand-btn.active-alexa  { background: var(--alexa-dim);  color: var(--alexa);  box-shadow: 0 0 0 1px var(--alexa);  }
+.brand-btn.active-both   { background: var(--both-dim);   color: var(--both);   box-shadow: 0 0 0 1px var(--both);   }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.clock-display { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--sub2); }
+
+.online-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px;
+  background: rgba(29,185,125,0.1);
+  border: 1px solid rgba(29,185,125,0.25);
+  border-radius: 100px;
+  font-size: 11px;
+  color: var(--google);
+  font-weight: 600;
+}
+.pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--google); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+/* ── NAV TABS ────────────────────────────────── */
+.nav-tabs {
+  flex-shrink: 0;
+  display: flex;
+  overflow-x: auto;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(9,9,15,0.95);
+  gap: 0;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex-shrink: 0;
+  padding: 13px 16px;
+  border: none;
+  background: none;
+  color: var(--sub);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  position: relative;
+  top: 1px;
+}
+.tab:hover { color: var(--sub2); }
+.tab.active { color: var(--text); border-bottom-color: var(--brand); }
+.tab .ticon { font-size: 15px; }
+
+/* ── CONTENT AREA ────────────────────────────── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px calc(20px + var(--safe-bottom));
+}
+.content::-webkit-scrollbar { width: 3px; }
+.content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* Page visibility */
+.page { display: none; }
+.page.active { display: block; animation: slideUp 0.25s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+/* ── BRAND CONTEXT BANNER ──────────────────── */
+.brand-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: var(--r);
+  margin-bottom: 16px;
+  border: 1px solid var(--border2);
+  transition: all 0.3s;
+}
+.brand-banner.google { background: var(--google-dim); border-color: rgba(29,185,125,0.2); }
+.brand-banner.alexa  { background: var(--alexa-dim);  border-color: rgba(28,168,224,0.2); }
+.brand-banner.both   { background: var(--both-dim);   border-color: rgba(124,94,240,0.2); }
+
+.banner-left { display: flex; align-items: center; gap: 10px; }
+.banner-icon { font-size: 24px; }
+.banner-title { font-size: 15px; font-weight: 700; }
+.banner-sub { font-size: 12px; color: var(--sub2); margin-top: 1px; }
+.banner-tag {
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'DM Mono', monospace;
+}
+.banner-tag.google { background: rgba(29,185,125,0.2); color: var(--google); }
+.banner-tag.alexa  { background: rgba(28,168,224,0.2); color: var(--alexa); }
+.banner-tag.both   { background: rgba(124,94,240,0.2); color: var(--both); }
+
+/* ── SECTION HEADER ─────────────────────────── */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  margin-top: 20px;
+}
+.section-head:first-child { margin-top: 0; }
+.section-title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.section-action { font-size: 12px; color: var(--sub2); cursor: pointer; transition: color 0.2s; font-weight: 600; }
+.section-action:hover { color: var(--text); }
+
+/* ── CARDS ───────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.card:last-child { margin-bottom: 0; }
+
+.card-grid { display: grid; gap: 10px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* ── DEVICE ROW ──────────────────────────────── */
+.device-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  -webkit-user-select: none; user-select: none;
+}
+.device-row:last-child { margin-bottom: 0; }
+.device-row:active { background: rgba(255,255,255,0.05); }
+.device-row.active-device { border-color: var(--brand); background: rgba(255,255,255,0.03); }
+
+.dev-avatar {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.device-row.active-device .dev-avatar { background: var(--brand-dim); border-color: var(--brand); }
+
+.dev-info { flex: 1; min-width: 0; }
+.dev-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-loc { font-size: 12px; color: var(--sub2); }
+.dev-status { font-size: 11px; color: var(--sub); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+/* ── TOGGLE ──────────────────────────────────── */
+.tog {
+  width: 44px; height: 25px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.tog.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  box-shadow: 0 0 12px var(--brand-glow);
+}
+.tog::after {
+  content: '';
+  position: absolute;
+  width: 19px; height: 19px;
+  border-radius: 50%;
+  background: white;
+  top: 2px; left: 2px;
+  transition: left 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.tog.on::after { left: 21px; }
+
+/* ── STAT STRIP ──────────────────────────────── */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.stat-box::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-box.g::after { background: var(--google); }
+.stat-box.a::after { background: var(--alexa); }
+.stat-box.w::after { background: var(--warm); }
+.stat-box.y::after { background: var(--yellow); }
+
+.stat-n { font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+.stat-box.g .stat-n { color: var(--google); }
+.stat-box.a .stat-n { color: var(--alexa); }
+.stat-box.w .stat-n { color: var(--warm); }
+.stat-box.y .stat-n { color: var(--yellow); }
+.stat-l { font-size: 10px; color: var(--sub); font-weight: 600; letter-spacing: 0.5px; }
+
+/* ── SCENE PILLS ─────────────────────────────── */
+.scene-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin-bottom: 16px;
+  padding-bottom: 2px;
+}
+.scene-row::-webkit-scrollbar { display: none; }
+.scene-pill {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 100px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub2);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.scene-pill:active { transform: scale(0.96); }
+.scene-pill.active { background: var(--brand-dim); color: var(--brand); border-color: var(--brand); }
+
+/* ── LIGHT ITEM ──────────────────────────────── */
+.light-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.light-row:last-child { margin-bottom: 0; }
+.light-row.lit { border-color: rgba(232,200,64,0.3); background: rgba(232,200,64,0.04); }
+
+.bulb {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  background: rgba(255,255,255,0.04);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.light-row.lit .bulb { background: rgba(232,200,64,0.18); box-shadow: 0 0 14px rgba(232,200,64,0.2); }
+
+.light-info { flex: 1; min-width: 0; }
+.light-name { font-size: 13px; font-weight: 600; }
+.light-pct { font-size: 11px; color: var(--sub2); font-family: 'DM Mono', monospace; }
+
+.lslider {
+  width: 80px;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.08);
+  outline: none;
+  cursor: pointer;
+}
+.lslider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--yellow);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(232,200,64,0.4);
+}
+
+/* ── THERMOSTAT ──────────────────────────────── */
+.thermo-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.thermo-ring-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 16px;
+}
+.thermo-ring-wrap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  transform: rotate(-90deg);
+}
+.thermo-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.thermo-val { font-size: 46px; font-weight: 800; color: var(--warm); line-height: 1; }
+.thermo-unit { font-size: 14px; color: var(--sub2); margin-bottom: 2px; }
+.thermo-label { font-size: 10px; color: var(--sub); letter-spacing: 1px; font-weight: 700; }
+
+.thermo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+.tc-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-size: 24px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 300;
+  transition: all 0.15s;
+}
+.tc-btn:active { transform: scale(0.92); }
+.tc-val { font-size: 18px; font-weight: 700; color: var(--sub2); min-width: 60px; text-align: center; }
+
+.mode-row { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+.mode-chip {
+  padding: 7px 14px;
+  border-radius: 100px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-chip:active { transform: scale(0.95); }
+.mode-chip.active { background: rgba(240,120,64,0.15); color: var(--warm); border-color: rgba(240,120,64,0.4); }
+
+/* ── CAMERA GRID ─────────────────────────────── */
+.cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.cam-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #050508;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.cam-card:active { transform: scale(0.98); }
+.cam-card.live { border-color: rgba(232,64,64,0.4); }
+.cam-card.selected { border-color: var(--alexa); box-shadow: 0 0 0 1px var(--alexa); }
+
+.cam-canvas { width: 100%; height: 100%; display: block; }
+
+.cam-hud {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, transparent 45%, transparent 55%, rgba(0,0,0,0.7) 100%);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 8px 10px;
+}
+.cam-top-row { display: flex; align-items: center; justify-content: space-between; }
+.cam-name { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+
+.live-tag {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--red);
+  padding: 2px 6px;
+  border-radius: 100px;
+  font-size: 9px;
+  font-weight: 800;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+.ltdot { width: 4px; height: 4px; border-radius: 50%; background: white; animation: pulse 1s infinite; }
+.offline-tag {
+  background: rgba(255,255,255,0.12);
+  padding: 2px 6px;
+  border-radius: 100px;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  color: var(--sub2);
+}
+
+.cam-bot-row { display: flex; align-items: center; justify-content: space-between; }
+.cam-location { font-size: 10px; color: rgba(255,255,255,0.65); text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+.cam-btns { display: flex; gap: 4px; }
+.cbtn {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  font-size: 11px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.8);
+  transition: background 0.15s;
+}
+.cbtn:active { background: rgba(255,255,255,0.2); }
+
+.motion-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(232,64,64,0.08);
+  border: 1px solid rgba(232,64,64,0.25);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.motion-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); flex-shrink: 0; animation: pulse 1s infinite; }
+
+/* ── AUDIO PLAYER ────────────────────────────── */
+.now-playing-card {
+  background: linear-gradient(135deg, rgba(29,185,125,0.08), rgba(28,168,224,0.08));
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 18px;
+  margin-bottom: 10px;
+}
+.np-inner { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.np-art {
+  width: 58px; height: 58px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1a1a30, #12182a);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  position: relative; overflow: hidden;
+}
+.np-art-glow {
+  position: absolute; inset: 0;
+  background: conic-gradient(from 0deg, rgba(29,185,125,0.2), rgba(28,168,224,0.2), rgba(29,185,125,0.2));
+  animation: spin 6s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+.np-meta .np-track { font-size: 16px; font-weight: 700; }
+.np-meta .np-artist { font-size: 12px; color: var(--sub2); margin-top: 2px; }
+.np-meta .np-src { font-size: 11px; color: var(--sub); font-family: 'DM Mono', monospace; margin-top: 3px; }
+
+.player-btns { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
+.pbtn { width: 36px; height: 36px; background: none; border: none; color: var(--sub2); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.15s; }
+.pbtn:hover { color: var(--text); }
+.pbtn:active { transform: scale(0.9); }
+.pbtn-main {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--google);
+  color: #000; font-size: 20px;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 20px rgba(29,185,125,0.3);
+}
+.pbtn-main:active { transform: scale(0.93); }
+
+.progress-row { display: flex; align-items: center; gap: 8px; }
+.prog-t { font-size: 10px; color: var(--sub); font-family: 'DM Mono', monospace; }
+.prog-track {
+  flex: 1; height: 3px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--google), var(--alexa)); width: 35%; }
+
+/* ── VOLUME ROWS ─────────────────────────────── */
+.vol-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.vol-row:last-child { border-bottom: none; }
+.vol-icon { font-size: 15px; width: 22px; text-align: center; flex-shrink: 0; }
+.vol-name { font-size: 13px; font-weight: 500; flex: 1; }
+.vol-brand { font-size: 10px; padding: 2px 7px; border-radius: 100px; font-weight: 700; flex-shrink: 0; }
+.vol-brand.g { background: var(--google-dim); color: var(--google); }
+.vol-brand.a { background: var(--alexa-dim);  color: var(--alexa);  }
+.vslider {
+  width: 90px;
+  -webkit-appearance: none;
+  height: 3px; border-radius: 3px;
+  background: rgba(255,255,255,0.08);
+  outline: none; cursor: pointer;
+}
+.vslider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--brand);
+  cursor: pointer;
+}
+.vol-val { font-size: 11px; color: var(--sub); font-family: 'DM Mono', monospace; width: 26px; text-align: right; flex-shrink: 0; }
+
+/* ── ROUTINE CARDS ───────────────────────────── */
+.routine-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.routine-row:last-child { margin-bottom: 0; }
+.routine-ico {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  background: rgba(255,255,255,0.05);
+  flex-shrink: 0;
+}
+.routine-info { flex: 1; min-width: 0; }
+.routine-name { font-size: 14px; font-weight: 600; }
+.routine-desc { font-size: 11px; color: var(--sub2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.routine-meta { font-size: 10px; color: var(--sub); font-family: 'DM Mono', monospace; margin-top: 3px; }
+
+.run-btn {
+  padding: 7px 14px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border2);
+  color: var(--sub2);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'DM Mono', monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.run-btn:active { transform: scale(0.93); }
+.run-btn.running { color: var(--google); border-color: var(--google); background: var(--google-dim); }
+
+/* ── BRAND FILTER (hubs page) ──────────────── */
+.filter-row {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.filter-btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--sub2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.filter-btn:active { transform: scale(0.96); }
+.filter-btn.f-google.fa { background: var(--google-dim); color: var(--google); border-color: var(--google); }
+.filter-btn.f-alexa.fa  { background: var(--alexa-dim);  color: var(--alexa);  border-color: var(--alexa);  }
+.filter-btn.f-both.fa   { background: var(--both-dim);   color: var(--both);   border-color: var(--both);   }
+
+/* ── TOAST ───────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: calc(24px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: rgba(20,22,32,0.95);
+  border: 1px solid var(--border2);
+  backdrop-filter: blur(20px);
+  border-radius: 100px;
+  padding: 11px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+  transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+  opacity: 0;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ── QUICK GRID (overview) ───────────────────── */
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quick-card {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+  position: relative;
+}
+.quick-card:active { transform: scale(0.97); }
+.quick-card.active-q { border-color: var(--brand); }
+.qc-icon { font-size: 26px; margin-bottom: 8px; }
+.qc-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.qc-loc { font-size: 11px; color: var(--sub2); }
+.qc-status { font-size: 10px; font-family: 'DM Mono', monospace; margin-top: 6px; }
+.qc-status.on { color: var(--brand); }
+.qc-status.off { color: var(--sub); }
+.qc-tog { position: absolute; top: 12px; right: 12px; }
+
+/* mobile full layout */
+@media (min-width: 700px) {
+  .cam-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-strip { grid-template-columns: repeat(4, 1fr); }
+  .quick-grid { grid-template-columns: repeat(4, 1fr); }
+  .content { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand-switcher">
+    <button class="brand-btn active-google" id="btn-google" onclick="setBrand('google')">
+      <span class="bicon">🔊</span> Google
+    </button>
+    <button class="brand-btn" id="btn-alexa" onclick="setBrand('alexa')">
+      <span class="bicon">🔵</span> Alexa
+    </button>
+    <button class="brand-btn" id="btn-both" onclick="setBrand('both')">
+      <span class="bicon">⊕</span> All
+    </button>
+  </div>
+  <div class="topbar-right">
+    <span class="clock-display" id="clock">--:--</span>
+    <div class="online-pill"><div class="pulse"></div>Online</div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="tab active" onclick="showTab('overview',this)"><span class="ticon">⊞</span> Overview</button>
+  <button class="tab" onclick="showTab('hubs',this)"><span class="ticon">📡</span> Hubs</button>
+  <button class="tab" onclick="showTab('lights',this)"><span class="ticon">💡</span> Lights</button>
+  <button class="tab" onclick="showTab('climate',this)"><span class="ticon">🌡️</span> Climate</button>
+  <button class="tab" onclick="showTab('cameras',this)"><span class="ticon">📷</span> Cameras</button>
+  <button class="tab" onclick="showTab('audio',this)"><span class="ticon">🎵</span> Audio</button>
+  <button class="tab" onclick="showTab('routines',this)"><span class="ticon">⚡</span> Routines</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ═══ OVERVIEW ════════════════════════════ -->
+  <div class="page active" id="page-overview">
+
+    <!-- Stat strip -->
+    <div class="stat-strip">
+      <div class="stat-box g"><div class="stat-n" id="ov-g">3</div><div class="stat-l">Google On</div></div>
+      <div class="stat-box a"><div class="stat-n" id="ov-a">4</div><div class="stat-l">Alexa On</div></div>
+      <div class="stat-box w"><div class="stat-n" id="ov-t">72°</div><div class="stat-l">Temp</div></div>
+      <div class="stat-box y"><div class="stat-n" id="ov-l">6</div><div class="stat-l">Lights On</div></div>
+    </div>
+
+    <!-- Scenes -->
+    <div class="scene-row" id="scene-row">
+      <div class="scene-pill active" onclick="setScene(this,'Home')">🏠 Home</div>
+      <div class="scene-pill" onclick="setScene(this,'Away')">🚶 Away</div>
+      <div class="scene-pill" onclick="setScene(this,'Sleep')">🌙 Sleep</div>
+      <div class="scene-pill" onclick="setScene(this,'Movie')">🎬 Movie</div>
+      <div class="scene-pill" onclick="setScene(this,'Party')">🎉 Party</div>
+      <div class="scene-pill" onclick="setScene(this,'Focus')">🎯 Focus</div>
+      <div class="scene-pill" onclick="setScene(this,'Eco')">🌿 Eco</div>
+    </div>
+
+    <!-- Quick devices -->
+    <div class="section-head">
+      <div class="section-title">QUICK CONTROL</div>
+      <div class="section-action" onclick="showTab('hubs',document.querySelectorAll('.tab')[1])">See all →</div>
+    </div>
+    <div class="quick-grid" id="quick-grid">
+      <!-- Populated by JS -->
+    </div>
+
+  </div>
+
+  <!-- ═══ HUBS ══════════════════════════════════ -->
+  <div class="page" id="page-hubs">
+
+    <div id="hubs-banner" class="brand-banner google">
+      <div class="banner-left">
+        <div class="banner-icon" id="hubs-icon">🔊</div>
+        <div>
+          <div class="banner-title" id="hubs-title">Google Hubs</div>
+          <div class="banner-sub" id="hubs-sub">3 of 4 devices active</div>
+        </div>
+      </div>
+      <span class="banner-tag google" id="hubs-tag">GOOGLE</span>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn f-google fa" id="flt-google" onclick="filterHubs('google')">🔊 Google</button>
+      <button class="filter-btn f-alexa"     id="flt-alexa"  onclick="filterHubs('alexa')">🔵 Alexa</button>
+      <button class="filter-btn f-both"      id="flt-both"   onclick="filterHubs('both')">⊕ All</button>
+    </div>
+
+    <div id="hubs-list"><!-- rendered by JS --></div>
+
+  </div>
+
+  <!-- ═══ LIGHTS ════════════════════════════════ -->
+  <div class="page" id="page-lights">
+
+    <div class="section-head">
+      <div class="section-title">ALL LIGHTS</div>
+      <div style="display:flex;gap:10px">
+        <div class="section-action" onclick="allLights(true)">All On</div>
+        <div class="section-action" onclick="allLights(false)" style="color:var(--sub)">All Off</div>
+      </div>
+    </div>
+
+    <!-- Master brightness -->
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:20px">☀️</span>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">Master Brightness</div>
+          <input type="range" class="lslider" style="width:100%" id="master-slider" min="0" max="100" value="80" oninput="setMasterBrightness(this.value)">
+        </div>
+        <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--sub2);width:32px;text-align:right" id="master-val">80%</span>
+      </div>
+    </div>
+
+    <div id="lights-list"><!-- rendered by JS --></div>
+  </div>
+
+  <!-- ═══ CLIMATE ════════════════════════════════ -->
+  <div class="page" id="page-climate">
+
+    <div class="thermo-card">
+      <div class="thermo-ring-wrap">
+        <svg viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(240,120,64,0.12)" stroke-width="8"/>
+          <circle id="thermo-arc" cx="80" cy="80" r="66" fill="none" stroke="var(--warm)"
+            stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="414.69" stroke-dashoffset="207"/>
+        </svg>
+        <div class="thermo-center">
+          <div class="thermo-unit">TARGET</div>
+          <div class="thermo-val" id="thermo-num">72°</div>
+          <div class="thermo-label">FAHRENHEIT</div>
+        </div>
+      </div>
+      <div class="thermo-controls">
+        <button class="tc-btn" onclick="adjTemp(-1)">−</button>
+        <div class="tc-val" id="tc-display">72°F</div>
+        <button class="tc-btn" onclick="adjTemp(1)">+</button>
+      </div>
+      <div class="mode-row">
+        <div class="mode-chip active" onclick="setMode(this)">🔥 Heat</div>
+        <div class="mode-chip" onclick="setMode(this)">❄️ Cool</div>
+        <div class="mode-chip" onclick="setMode(this)">🔄 Auto</div>
+        <div class="mode-chip" onclick="setMode(this)">💨 Fan Only</div>
+      </div>
+    </div>
+
+    <div class="card-grid g3" style="margin-bottom:10px">
+      <div class="card" style="text-align:center;margin-bottom:0">
+        <div style="font-size:11px;color:var(--sub);margin-bottom:4px">INDOOR</div>
+        <div style="font-size:32px;font-weight:800;color:var(--warm)">71°F</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0">
+        <div style="font-size:11px;color:var(--sub);margin-bottom:4px">HUMIDITY</div>
+        <div style="font-size:32px;font-weight:800;color:var(--alexa)">45%</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0">
+        <div style="font-size:11px;color:var(--sub);margin-bottom:4px">OUTDOOR</div>
+        <div style="font-size:32px;font-weight:800;color:var(--sub2)">38°F</div>
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="section-head"><div class="section-title">SCHEDULE</div></div>
+    <div class="routine-row">
+      <div class="routine-ico" style="background:rgba(240,120,64,0.1)">🌅</div>
+      <div class="routine-info"><div class="routine-name">Wake Up</div><div class="routine-desc">Heat to 72°F</div><div class="routine-meta">7:00 AM · Weekdays</div></div>
+    </div>
+    <div class="routine-row">
+      <div class="routine-ico" style="background:rgba(28,168,224,0.1)">🏢</div>
+      <div class="routine-info"><div class="routine-name">Away Mode</div><div class="routine-desc">Eco 65°F</div><div class="routine-meta">9:00 AM · Weekdays</div></div>
+    </div>
+    <div class="routine-row">
+      <div class="routine-ico" style="background:rgba(29,185,125,0.1)">🏠</div>
+      <div class="routine-info"><div class="routine-name">Come Home</div><div class="routine-desc">Heat to 71°F</div><div class="routine-meta">5:30 PM · Weekdays</div></div>
+    </div>
+    <div class="routine-row">
+      <div class="routine-ico" style="background:rgba(124,94,240,0.1)">🌙</div>
+      <div class="routine-info"><div class="routine-name">Sleep Mode</div><div class="routine-desc">Cool to 68°F</div><div class="routine-meta">10:30 PM · Daily</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ CAMERAS ════════════════════════════════ -->
+  <div class="page" id="page-cameras">
+    <div class="motion-bar">
+      <div class="motion-dot"></div>
+      <span>Motion detected — <strong>Front Door</strong> · 2 min ago</span>
+    </div>
+    <div class="cam-grid" id="cam-grid"><!-- rendered by JS --></div>
+    <div class="section-head" style="margin-top:16px"><div class="section-title">SECURITY</div></div>
+    <div class="card">
+      <div class="device-row" style="margin-bottom:0">
+        <div class="dev-avatar">🚨</div>
+        <div class="dev-info"><div class="dev-name">Security System</div><div class="dev-loc">Whole Home</div></div>
+        <div class="tog" id="security-tog" onclick="toggleSecurity()"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ AUDIO ══════════════════════════════════ -->
+  <div class="page" id="page-audio">
+
+    <div class="now-playing-card">
+      <div class="np-inner">
+        <div class="np-art"><div class="np-art-glow"></div>🎵</div>
+        <div class="np-meta">
+          <div class="np-track" id="np-track">Midnight Rain</div>
+          <div class="np-artist">Taylor Swift · Midnights</div>
+          <div class="np-src">Spotify · All Rooms</div>
+        </div>
+      </div>
+      <div class="player-btns">
+        <button class="pbtn" onclick="toast('🔀','Shuffle on')">🔀</button>
+        <button class="pbtn" onclick="prevTrack()">⏮</button>
+        <button class="pbtn-main" id="play-btn" onclick="togglePlay()">⏸</button>
+        <button class="pbtn" onclick="nextTrack()">⏭</button>
+        <button class="pbtn" onclick="toast('🔁','Repeat on')">🔁</button>
+      </div>
+      <div class="progress-row">
+        <span class="prog-t" id="prog-cur">1:24</span>
+        <div class="prog-track" onclick="seekTo(event,this)"><div class="prog-fill" id="prog-fill"></div></div>
+        <span class="prog-t">3:42</span>
+      </div>
+    </div>
+
+    <div class="section-head"><div class="section-title">VOLUME — ALL ROOMS</div></div>
+    <div class="card" id="vol-list"><!-- rendered by JS --></div>
+
+  </div>
+
+  <!-- ═══ ROUTINES ═══════════════════════════════ -->
+  <div class="page" id="page-routines">
+
+    <div id="routines-banner" class="brand-banner google">
+      <div class="banner-left">
+        <div class="banner-icon" id="rt-icon">⚡</div>
+        <div>
+          <div class="banner-title" id="rt-title">Google Routines</div>
+          <div class="banner-sub" id="rt-sub">4 active routines</div>
+        </div>
+      </div>
+      <span class="banner-tag google" id="rt-tag">GOOGLE</span>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn f-google fa" id="rflt-google" onclick="filterRoutines('google')">Google</button>
+      <button class="filter-btn f-alexa"     id="rflt-alexa"  onclick="filterRoutines('alexa')">Alexa</button>
+      <button class="filter-btn f-both"      id="rflt-both"   onclick="filterRoutines('both')">All</button>
+    </div>
+
+    <div id="routines-list"><!-- rendered by JS --></div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Done</span>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+//  DATA
+// ──────────────────────────────────────────────
+const DEVICES = [
+  { id:'g1', brand:'google', emoji:'🔊', name:'Nest Hub Max',    loc:'Living Room', on:true,  vol:65, mic:true,  cam:true  },
+  { id:'g2', brand:'google', emoji:'📺', name:'Nest Hub 2nd Gen',loc:'Kitchen',     on:true,  vol:40, mic:true,  cam:true  },
+  { id:'g3', brand:'google', emoji:'🔈', name:'Nest Mini',       loc:'Bedroom',     on:false, vol:0,  mic:true,  cam:false },
+  { id:'g4', brand:'google', emoji:'📡', name:'Nest Mini',       loc:'Office',      on:true,  vol:50, mic:true,  cam:false },
+  { id:'a1', brand:'alexa',  emoji:'🖥️', name:'Echo Show 15',   loc:'Living Room', on:true,  vol:55, dropin:true,cam:true },
+  { id:'a2', brand:'alexa',  emoji:'🔊', name:'Echo 4th Gen',   loc:'Bedroom',     on:true,  vol:30, zigbee:true,cam:false},
+  { id:'a3', brand:'alexa',  emoji:'🔌', name:'Echo Flex',      loc:'Bathroom',    on:true,  vol:25, night:true, cam:false},
+  { id:'a4', brand:'alexa',  emoji:'🎵', name:'Echo Dot 5th',   loc:'Garage',      on:true,  vol:70, cam:false },
+];
+
+const LIGHTS = [
+  { id:'l1', name:'Living Room — Ceiling', pct:100, on:true  },
+  { id:'l2', name:'Living Room — Floor Lamp', pct:60, on:true },
+  { id:'l3', name:'Living Room — TV Backlight', pct:0, on:false },
+  { id:'l4', name:'Kitchen — Overhead',    pct:80,  on:true  },
+  { id:'l5', name:'Kitchen — Under Cabinet',pct:50, on:true  },
+  { id:'l6', name:'Bedroom — Ceiling',     pct:30,  on:true  },
+  { id:'l7', name:'Bedroom — Nightstand',  pct:0,   on:false },
+  { id:'l8', name:'Bathroom',              pct:0,   on:false },
+  { id:'l9', name:'Office',               pct:90,  on:true  },
+];
+
+const CAMERAS = [
+  { id:'c1', name:'Front Door',  loc:'Nest Cam Outdoor',  live:true  },
+  { id:'c2', name:'Backyard',    loc:'Ring Spotlight Cam',live:true  },
+  { id:'c3', name:'Living Room', loc:'Nest Hub Max',       live:true  },
+  { id:'c4', name:'Garage',      loc:'Ring Indoor Cam',    live:false },
+];
+
+const ROUTINES = [
+  { brand:'google', emoji:'🌅', name:'Good Morning',  desc:'Lights 80%, news briefing, weather',  meta:'7:00 AM · Weekdays'  },
+  { brand:'google', emoji:'🏠', name:"I'm Home",      desc:'Unlock, lights on, adjust thermostat', meta:'Location trigger'    },
+  { brand:'google', emoji:'🌙', name:'Bedtime',        desc:'Dim lights, sleep sounds, lock doors', meta:'10:30 PM · Daily'    },
+  { brand:'google', emoji:'🎬', name:'Movie Time',    desc:'Dim 20%, lower blinds, mute hubs',     meta:'Voice / Manual'      },
+  { brand:'alexa',  emoji:'🚨', name:'Security On',   desc:'Arm cameras, lock doors, alert',        meta:'"Alexa, goodnight"'  },
+  { brand:'alexa',  emoji:'🎉', name:'Party Mode',    desc:'Color lights, party playlist, vol 80%', meta:'"Alexa, let\'s party"'},
+  { brand:'alexa',  emoji:'🚪', name:'Leaving Home',  desc:'Lights off, eco temp, security arm',    meta:'"Alexa, goodbye"'    },
+  { brand:'alexa',  emoji:'🌿', name:'Eco Mode',      desc:'Reduce energy, lower temp, dim lights', meta:'Scheduled / Manual'  },
+];
+
+// ──────────────────────────────────────────────
+//  STATE
+// ──────────────────────────────────────────────
+let currentBrand = 'google';
+let hubFilter    = 'google';
+let routineFilter = 'google';
+let temp = 72;
+let playing = true;
+let progress = 35;
+const tracks = ['Midnight Rain','Anti-Hero','Lavender Haze','Snow on the Beach','Mastermind'];
+let trackIdx = 0;
+
+// ──────────────────────────────────────────────
+//  BRAND SWITCHING
+// ──────────────────────────────────────────────
+function setBrand(brand) {
+  currentBrand = brand;
+
+  // Update button states
+  ['google','alexa','both'].forEach(b => {
+    const btn = document.getElementById('btn-'+b);
+    btn.className = 'brand-btn';
+    if (b === brand) btn.classList.add('active-'+b);
+  });
+
+  // Update CSS variable
+  const root = document.documentElement.style;
+  if (brand === 'google') {
+    root.setProperty('--brand', 'var(--google)');
+    root.setProperty('--brand-dim', 'var(--google-dim)');
+    root.setProperty('--brand-glow', 'var(--google-glow)');
+  } else if (brand === 'alexa') {
+    root.setProperty('--brand', 'var(--alexa)');
+    root.setProperty('--brand-dim', 'var(--alexa-dim)');
+    root.setProperty('--brand-glow', 'var(--alexa-glow)');
+  } else {
+    root.setProperty('--brand', 'var(--both)');
+    root.setProperty('--brand-dim', 'var(--both-dim)');
+    root.setProperty('--brand-glow', 'rgba(124,94,240,0.25)');
+  }
+
+  // Sync hub filter & routines filter to match brand
+  const hf = brand === 'both' ? 'both' : brand;
+  filterHubs(hf, false);
+  filterRoutines(hf, false);
+
+  // Update scene pills
+  document.querySelectorAll('.scene-pill.active').forEach(p => {
+    // just re-trigger CSS var update — classes already set
+  });
+
+  const names = { google:'Google Home', alexa:'Amazon Alexa', both:'All Devices' };
+  toast('🔄', 'Switched to ' + names[brand]);
+  renderQuickGrid();
+}
+
+// ──────────────────────────────────────────────
+//  TAB NAVIGATION
+// ──────────────────────────────────────────────
+function showTab(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ──────────────────────────────────────────────
+//  RENDER — QUICK GRID (overview)
+// ──────────────────────────────────────────────
+function renderQuickGrid() {
+  const filtered = currentBrand === 'both'
+    ? DEVICES
+    : DEVICES.filter(d => d.brand === currentBrand);
+
+  const grid = document.getElementById('quick-grid');
+  grid.innerHTML = filtered.map(d => `
+    <div class="quick-card ${d.on ? 'active-q' : ''}" id="qc-${d.id}" onclick="toggleQuick('${d.id}')">
+      <div class="qc-tog">
+        <div class="tog ${d.on ? 'on' : ''}" id="qtog-${d.id}"></div>
+      </div>
+      <div class="qc-icon">${d.emoji}</div>
+      <div class="qc-name">${d.name}</div>
+      <div class="qc-loc">${d.loc}</div>
+      <div class="qc-status ${d.on ? 'on' : 'off'}" id="qst-${d.id}">${d.on ? '● ON' : '○ OFF'}</div>
+    </div>
+  `).join('');
+}
+
+function toggleQuick(id) {
+  const d = DEVICES.find(x => x.id === id);
+  d.on = !d.on;
+  const card = document.getElementById('qc-'+id);
+  const tog  = document.getElementById('qtog-'+id);
+  const st   = document.getElementById('qst-'+id);
+  card.classList.toggle('active-q', d.on);
+  tog.classList.toggle('on', d.on);
+  st.textContent = d.on ? '● ON' : '○ OFF';
+  st.className = 'qc-status ' + (d.on ? 'on' : 'off');
+  updateStats();
+  toast(d.on ? '✅' : '⭕', d.name + (d.on ? ' on' : ' off'));
+}
+
+// ──────────────────────────────────────────────
+//  RENDER — HUBS
+// ──────────────────────────────────────────────
+function filterHubs(f, doRender=true) {
+  hubFilter = f;
+  ['google','alexa','both'].forEach(b => {
+    const btn = document.getElementById('flt-'+b);
+    if (btn) { btn.classList.toggle('fa', b === f); }
+  });
+  // Update banner
+  const banner = document.getElementById('hubs-banner');
+  const icon   = document.getElementById('hubs-icon');
+  const title  = document.getElementById('hubs-title');
+  const sub    = document.getElementById('hubs-sub');
+  const tag    = document.getElementById('hubs-tag');
+  if (f === 'google') {
+    banner.className = 'brand-banner google';
+    icon.textContent = '🔊'; title.textContent = 'Google Hubs';
+    const on = DEVICES.filter(d=>d.brand==='google'&&d.on).length;
+    sub.textContent = on + ' of 4 devices active';
+    tag.textContent = 'GOOGLE'; tag.className = 'banner-tag google';
+  } else if (f === 'alexa') {
+    banner.className = 'brand-banner alexa';
+    icon.textContent = '🔵'; title.textContent = 'Alexa Hubs';
+    const on = DEVICES.filter(d=>d.brand==='alexa'&&d.on).length;
+    sub.textContent = on + ' of 4 devices active';
+    tag.textContent = 'ALEXA'; tag.className = 'banner-tag alexa';
+  } else {
+    banner.className = 'brand-banner both';
+    icon.textContent = '⊕'; title.textContent = 'All Hubs';
+    const on = DEVICES.filter(d=>d.on).length;
+    sub.textContent = on + ' of 8 devices active';
+    tag.textContent = 'ALL'; tag.className = 'banner-tag both';
+  }
+  if (doRender) renderHubs();
+}
+
+function renderHubs() {
+  const filtered = hubFilter === 'both'
+    ? DEVICES
+    : DEVICES.filter(d => d.brand === hubFilter);
+
+  document.getElementById('hubs-list').innerHTML = filtered.map(d => `
+    <div class="device-row ${d.on ? 'active-device' : ''}" id="dr-${d.id}">
+      <div class="dev-avatar">${d.emoji}</div>
+      <div class="dev-info">
+        <div class="dev-name">${d.name}</div>
+        <div class="dev-loc">${d.loc}</div>
+        <div class="dev-status">
+          ${d.brand === 'google'
+            ? `<span style="color:var(--google);font-size:9px">● GOOGLE</span>`
+            : `<span style="color:var(--alexa);font-size:9px">● ALEXA</span>`}
+          &nbsp;·&nbsp; Vol: ${d.vol}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <div class="tog ${d.on ? 'on' : ''}" id="htog-${d.id}" onclick="toggleHub('${d.id}')"></div>
+        <div style="display:flex;gap:4px">
+          <button style="padding:3px 8px;border-radius:100px;border:1px solid var(--border);background:rgba(255,255,255,0.04);font-size:10px;color:var(--sub2);cursor:pointer" onclick="toast('🔊','Opening ${d.name} settings')">⚙</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleHub(id) {
+  const d = DEVICES.find(x => x.id === id);
+  d.on = !d.on;
+  const row = document.getElementById('dr-'+id);
+  const tog = document.getElementById('htog-'+id);
+  row.classList.toggle('active-device', d.on);
+  tog.classList.toggle('on', d.on);
+  // Also update quick grid if visible
+  const qtog = document.getElementById('qtog-'+id);
+  const qcard = document.getElementById('qc-'+id);
+  const qst   = document.getElementById('qst-'+id);
+  if (qtog) { qtog.classList.toggle('on', d.on); }
+  if (qcard) { qcard.classList.toggle('active-q', d.on); }
+  if (qst)   { qst.textContent = d.on ? '● ON' : '○ OFF'; qst.className = 'qc-status '+(d.on?'on':'off'); }
+  updateStats();
+  toast(d.on ? '✅' : '⭕', d.name + (d.on ? ' on' : ' off'));
+}
+
+// ──────────────────────────────────────────────
+//  RENDER — LIGHTS
+// ──────────────────────────────────────────────
+function renderLights() {
+  document.getElementById('lights-list').innerHTML = LIGHTS.map(l => `
+    <div class="light-row ${l.on ? 'lit' : ''}" id="lr-${l.id}">
+      <div class="bulb">💡</div>
+      <div class="light-info">
+        <div class="light-name">${l.name}</div>
+        <div class="light-pct" id="lp-${l.id}">${l.on ? l.pct+'%' : 'Off'}</div>
+      </div>
+      <input class="lslider" type="range" min="0" max="100" value="${l.pct}"
+        oninput="updateLightPct('${l.id}',this.value)"
+        style="${!l.on?'opacity:0.35':''}">
+      <div class="tog ${l.on ? 'on' : ''}" id="ltog-${l.id}" onclick="toggleLight('${l.id}')"></div>
+    </div>
+  `).join('');
+}
+
+function toggleLight(id) {
+  const l = LIGHTS.find(x => x.id === id);
+  l.on = !l.on;
+  if (l.on && l.pct === 0) l.pct = 80;
+  document.getElementById('lr-'+id).classList.toggle('lit', l.on);
+  document.getElementById('ltog-'+id).classList.toggle('on', l.on);
+  document.getElementById('lp-'+id).textContent = l.on ? l.pct+'%' : 'Off';
+  const slider = document.querySelector(`#lr-${id} .lslider`);
+  if (slider) { slider.value = l.on ? l.pct : 0; slider.style.opacity = l.on ? '' : '0.35'; }
+  updateStats();
+  toast(l.on ? '💡' : '⭕', l.name + (l.on ? ' on' : ' off'));
+}
+
+function updateLightPct(id, val) {
+  const l = LIGHTS.find(x => x.id === id);
+  l.pct = parseInt(val);
+  l.on  = l.pct > 0;
+  document.getElementById('lp-'+id).textContent = l.on ? l.pct+'%' : 'Off';
+  document.getElementById('lr-'+id).classList.toggle('lit', l.on);
+  document.getElementById('ltog-'+id).classList.toggle('on', l.on);
+  updateStats();
+}
+
+function allLights(on) {
+  LIGHTS.forEach(l => { l.on = on; if (on && l.pct === 0) l.pct = 80; });
+  renderLights();
+  updateStats();
+  toast(on ? '💡' : '⭕', on ? 'All lights on' : 'All lights off');
+}
+
+function setMasterBrightness(v) {
+  document.getElementById('master-val').textContent = v + '%';
+  LIGHTS.forEach(l => { if (l.on) l.pct = parseInt(v); });
+  document.querySelectorAll('.lslider:not(#master-slider)').forEach((s,i) => {
+    const l = LIGHTS[i];
+    if (l && l.on) { s.value = v; document.getElementById('lp-'+l.id).textContent = v+'%'; }
+  });
+}
+
+// ──────────────────────────────────────────────
+//  RENDER — CAMERAS
+// ──────────────────────────────────────────────
+function renderCameras() {
+  document.getElementById('cam-grid').innerHTML = CAMERAS.map(c => `
+    <div class="cam-card ${c.live ? 'live' : ''}" onclick="selectCam(this)">
+      <canvas class="cam-canvas" id="canvas-${c.id}" width="320" height="240"></canvas>
+      <div class="cam-hud">
+        <div class="cam-top-row">
+          <span class="cam-name">${c.name}</span>
+          ${c.live
+            ? `<span class="live-tag"><span class="ltdot"></span>LIVE</span>`
+            : `<span class="offline-tag">OFFLINE</span>`}
+        </div>
+        <div class="cam-bot-row">
+          <span class="cam-location">${c.loc}</span>
+          <div class="cam-btns">
+            ${c.live ? `<button class="cbtn" onclick="event.stopPropagation();toast('🎙️','Audio on')">🎙</button>` : ''}
+            <button class="cbtn" onclick="event.stopPropagation();toast('📸','Snapshot saved')">📸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Animate live cams
+  CAMERAS.forEach(c => {
+    if (c.live) animateCam('canvas-'+c.id, c.id);
+  });
+}
+
+const camColors = { c1:'0,229,160', c2:'28,168,224', c3:'181,123,255' };
+function animateCam(canvasId, camId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const col = camColors[camId] || '255,255,255';
+  let t = 0;
+  function frame() {
+    if (!document.getElementById(canvasId)) return;
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = '#06060c';
+    ctx.fillRect(0,0,w,h);
+    // Noise
+    for (let i = 0; i < 200; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.random()*0.04})`;
+      ctx.fillRect(Math.random()*w, Math.random()*h, 1, 1);
+    }
+    // Scan line
+    const sy = (t * 40) % h;
+    const g = ctx.createLinearGradient(0,sy-16,0,sy+4);
+    g.addColorStop(0,'rgba(0,0,0,0)');
+    g.addColorStop(1,`rgba(${col},0.07)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0,sy-16,w,20);
+    // Grid
+    ctx.strokeStyle = `rgba(${col},0.05)`;
+    ctx.lineWidth = 0.5;
+    for (let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    for (let y=0;y<h;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    // Timestamp
+    ctx.fillStyle = `rgba(${col},0.65)`;
+    ctx.font = '9px DM Mono, monospace';
+    const ts = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    ctx.fillText('REC  '+ts, 6, h-7);
+    t += 0.016;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+function selectCam(el) {
+  document.querySelectorAll('.cam-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleSecurity() {
+  const tog = document.getElementById('security-tog');
+  tog.classList.toggle('on');
+  toast(tog.classList.contains('on') ? '🚨' : '✅', tog.classList.contains('on') ? 'Security armed' : 'Security disarmed');
+}
+
+// ──────────────────────────────────────────────
+//  RENDER — AUDIO VOLUME
+// ──────────────────────────────────────────────
+function renderVolume() {
+  document.getElementById('vol-list').innerHTML = DEVICES.map(d => `
+    <div class="vol-row">
+      <span class="vol-icon">${d.emoji}</span>
+      <span class="vol-name">${d.name}<br><span style="font-size:10px;color:var(--sub)">${d.loc}</span></span>
+      <span class="vol-brand ${d.brand === 'google' ? 'g' : 'a'}">${d.brand === 'google' ? 'G' : 'A'}</span>
+      <input class="vslider" type="range" min="0" max="100" value="${d.vol}" ${!d.on?'disabled style="opacity:0.35"':''}
+        oninput="this.nextElementSibling.textContent=this.value;DEVICES.find(x=>x.id==='${d.id}').vol=parseInt(this.value)">
+      <span class="vol-val">${d.vol}</span>
+    </div>
+  `).join('');
+}
+
+// ──────────────────────────────────────────────
+//  RENDER — ROUTINES
+// ──────────────────────────────────────────────
+function filterRoutines(f, doRender=true) {
+  routineFilter = f;
+  ['google','alexa','both'].forEach(b => {
+    const btn = document.getElementById('rflt-'+b);
+    if (btn) btn.classList.toggle('fa', b === f);
+  });
+  const banner = document.getElementById('routines-banner');
+  const icon   = document.getElementById('rt-icon');
+  const title  = document.getElementById('rt-title');
+  const sub    = document.getElementById('rt-sub');
+  const tag    = document.getElementById('rt-tag');
+  const filtered = f === 'both' ? ROUTINES : ROUTINES.filter(r => r.brand === f);
+  if (f === 'google') {
+    banner.className = 'brand-banner google'; icon.textContent='⚡';
+    title.textContent='Google Routines'; sub.textContent=filtered.length+' routines';
+    tag.textContent='GOOGLE'; tag.className='banner-tag google';
+  } else if (f === 'alexa') {
+    banner.className = 'brand-banner alexa'; icon.textContent='⚡';
+    title.textContent='Alexa Routines'; sub.textContent=filtered.length+' routines';
+    tag.textContent='ALEXA'; tag.className='banner-tag alexa';
+  } else {
+    banner.className = 'brand-banner both'; icon.textContent='⚡';
+    title.textContent='All Routines'; sub.textContent=filtered.length+' routines';
+    tag.textContent='ALL'; tag.className='banner-tag both';
+  }
+  if (doRender) renderRoutines();
+}
+
+function renderRoutines() {
+  const filtered = routineFilter === 'both'
+    ? ROUTINES
+    : ROUTINES.filter(r => r.brand === routineFilter);
+
+  document.getElementById('routines-list').innerHTML = filtered.map((r,i) => `
+    <div class="routine-row">
+      <div class="routine-ico" style="background:rgba(${r.brand==='google'?'29,185,125':'28,168,224'},0.1)">${r.emoji}</div>
+      <div class="routine-info">
+        <div class="routine-name">${r.name}</div>
+        <div class="routine-desc">${r.desc}</div>
+        <div class="routine-meta">${r.meta}</div>
+      </div>
+      <button class="run-btn" onclick="runRoutine(this,'${r.name}')">RUN</button>
+    </div>
+  `).join('');
+}
+
+function runRoutine(btn, name) {
+  btn.textContent = '...';
+  btn.classList.add('running');
+  toast('⚡', 'Running: ' + name);
+  setTimeout(() => { btn.textContent = 'RUN'; btn.classList.remove('running'); toast('✅', name + ' complete'); }, 2000);
+}
+
+// ──────────────────────────────────────────────
+//  THERMOSTAT
+// ──────────────────────────────────────────────
+function adjTemp(d) {
+  temp = Math.max(60, Math.min(90, temp + d));
+  document.getElementById('thermo-num').textContent = temp+'°';
+  document.getElementById('tc-display').textContent = temp+'°F';
+  const arc = document.getElementById('thermo-arc');
+  if (arc) { const pct = (temp-60)/30; arc.style.strokeDashoffset = 414.69 - pct*207; }
+  toast('🌡️', 'Set to '+temp+'°F');
+}
+function setMode(el) {
+  document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  toast('🌡️', 'Mode: '+el.textContent.trim());
+}
+
+// ──────────────────────────────────────────────
+//  STATS UPDATE
+// ──────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('ov-g').textContent = DEVICES.filter(d=>d.brand==='google'&&d.on).length;
+  document.getElementById('ov-a').textContent = DEVICES.filter(d=>d.brand==='alexa'&&d.on).length;
+  document.getElementById('ov-l').textContent = LIGHTS.filter(l=>l.on).length;
+  document.getElementById('ov-t').textContent = temp+'°';
+}
+
+// ──────────────────────────────────────────────
+//  MUSIC
+// ──────────────────────────────────────────────
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('play-btn').textContent = playing ? '⏸' : '▶';
+  toast(playing ? '▶' : '⏸', playing ? 'Playing' : 'Paused');
+}
+function nextTrack() {
+  trackIdx = (trackIdx+1)%tracks.length;
+  document.getElementById('np-track').textContent = tracks[trackIdx];
+  progress = 0;
+  toast('⏭', tracks[trackIdx]);
+}
+function prevTrack() {
+  trackIdx = (trackIdx-1+tracks.length)%tracks.length;
+  document.getElementById('np-track').textContent = tracks[trackIdx];
+  progress = 0;
+  toast('⏮', tracks[trackIdx]);
+}
+function seekTo(e, bar) {
+  progress = (e.offsetX / bar.offsetWidth) * 100;
+  document.getElementById('prog-fill').style.width = progress+'%';
+}
+setInterval(()=>{
+  if (!playing || progress >= 100) return;
+  progress += 0.05;
+  const f = document.getElementById('prog-fill');
+  if (f) f.style.width = progress+'%';
+  const total = 222, cur = Math.floor(total*progress/100);
+  const el = document.getElementById('prog-cur');
+  if (el) el.textContent = Math.floor(cur/60)+':'+String(cur%60).padStart(2,'0');
+}, 1000);
+
+// ──────────────────────────────────────────────
+//  SCENES
+// ──────────────────────────────────────────────
+function setScene(el, name) {
+  document.querySelectorAll('.scene-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  toast('🏠', 'Scene: '+name);
+}
+
+// ──────────────────────────────────────────────
+//  TOAST
+// ──────────────────────────────────────────────
+let toastTimer;
+function toast(icon, msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ──────────────────────────────────────────────
+//  CLOCK
+// ──────────────────────────────────────────────
+function updateClock() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+updateClock(); setInterval(updateClock, 1000);
+
+// ──────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────
+renderQuickGrid();
+renderHubs();
+renderLights();
+renderCameras();
+renderVolume();
+renderRoutines();
+updateStats();
+</script>
+</body>
+</html>
